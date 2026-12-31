@@ -27,18 +27,40 @@
 
   function percent(){ current = String(parseFloat(current) / 100); updateDisplay(); }
 
+  function decimalPlaces(value){
+    const text = String(value)
+    if(text.includes('e-')){
+      return parseInt(text.split('e-')[1], 10)
+    }
+    const dot = text.indexOf('.')
+    return dot === -1 ? 0 : text.length - dot - 1
+  }
+
+  function cleanResult(value){
+    if(!Number.isFinite(value)) return 'Error'
+    const normalized = Number(value.toPrecision(15))
+    return Object.is(normalized, -0) ? '0' : String(normalized)
+  }
+
   function doCalculation(){
     if(operator === null || previous === null) return
     const a = parseFloat(previous)
     const b = parseFloat(current)
-    let result = 0
+    let result
     switch(operator){
-      case '+': result = a + b; break
-      case '-': result = a - b; break
+      case '+':
+      case '-': {
+        const places = Math.max(decimalPlaces(previous), decimalPlaces(current))
+        const factor = 10 ** places
+        result = operator === '+'
+          ? (Math.round(a * factor) + Math.round(b * factor)) / factor
+          : (Math.round(a * factor) - Math.round(b * factor)) / factor
+        break
+      }
       case '*': result = a * b; break
       case '/': result = b === 0 ? 'Error' : a / b; break
     }
-    current = String(result)
+    current = result === 'Error' ? 'Error' : cleanResult(result)
     previous = null
     operator = null
     resetNext = true
