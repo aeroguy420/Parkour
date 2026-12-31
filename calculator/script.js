@@ -4,6 +4,8 @@
   let previous = null
   let operator = null
   let resetNext = false
+  let repeatOperand = null
+  let repeatOperator = null
 
   function updateDisplay(){
     display.textContent = String(current).slice(0,18)
@@ -21,9 +23,17 @@
     if(!current.includes('.')){ current += '.'; updateDisplay() }
   }
 
-  function clearAll(){ current = '0'; previous = null; operator = null; resetNext = false; updateDisplay() }
+  function clearAll(){ current = '0'; previous = null; operator = null; resetNext = false; repeatOperand = null; repeatOperator = null; updateDisplay() }
 
-  function toggleSign(){ if(current === '0') return; current = String(parseFloat(current) * -1); updateDisplay() }
+  function toggleSign(){
+    if(resetNext){
+      current = '0'
+      resetNext = false
+    }
+    if(current === '0') current = '-0'
+    else current = String(parseFloat(current) * -1)
+    updateDisplay()
+  }
 
   function percent(){ current = String(parseFloat(current) / 100); updateDisplay(); }
 
@@ -42,8 +52,20 @@
     return Object.is(normalized, -0) ? '0' : String(normalized)
   }
 
-  function doCalculation(){
+  function doCalculation(isEquals = false){
+    if(isEquals && operator === null && repeatOperator !== null){
+      previous = current
+      operator = repeatOperator
+      current = repeatOperand
+    }
+
     if(operator === null || previous === null) return
+
+    if(isEquals){
+      repeatOperand = current
+      repeatOperator = operator
+    }
+
     const a = parseFloat(previous)
     const b = parseFloat(current)
     let result
@@ -68,8 +90,19 @@
   }
 
   function handleOperator(op){
-    if(op === '='){ doCalculation(); return }
-    if(previous !== null && !resetNext){ doCalculation(); }
+    if(op === '='){
+      doCalculation(true)
+      return
+    }
+
+    if(operator !== null && previous !== null){
+      if(resetNext){
+        operator = op
+        return
+      }
+      doCalculation()
+    }
+
     operator = op
     previous = current
     resetNext = true
