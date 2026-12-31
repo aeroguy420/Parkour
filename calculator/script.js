@@ -26,10 +26,6 @@
   function clearAll(){ current = '0'; previous = null; operator = null; resetNext = false; repeatOperand = null; repeatOperator = null; updateDisplay() }
 
   function toggleSign(){
-    if(resetNext){
-      current = '0'
-      resetNext = false
-    }
     if(current === '0') current = '-0'
     else current = String(parseFloat(current) * -1)
     updateDisplay()
